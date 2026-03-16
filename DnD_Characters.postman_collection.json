@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "DnD Characters API",
+    "_postman_id": "dnd-characters-collection",
+    "description": "Colección para testear los endpoints de la API de personajes de DnD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "characterId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Character",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response has character data', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property('name');",
+              "    pm.expect(json).to.have.property('username');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Thorin Ironfist\",\n  \"race\": \"Dwarf\",\n  \"level\": \"5\",\n  \"characterClass\": \"Fighter\",\n  \"background\": \"Soldier\",\n  \"alignment\": \"Lawful Good\",\n  \"stats\": [\n    {\n      \"strength\": 18,\n      \"dexterity\": 12,\n      \"constitution\": 16,\n      \"intelligence\": 10,\n      \"wisdom\": 13,\n      \"charisma\": 8\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Proficient\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Proficient\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Battleaxe\",\n      \"type\": \"Weapon\",\n      \"description\": \"A sturdy dwarven battleaxe, 1d8 slashing damage\"\n    },\n    {\n      \"name\": \"Chain Mail\",\n      \"type\": \"Armor\",\n      \"description\": \"Heavy armor, AC 16\"\n    },\n    {\n      \"name\": \"Health Potion\",\n      \"type\": \"Consumable\",\n      \"description\": \"Restores 2d4+2 hit points\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/characters",
+          "host": ["{{baseUrl}}"],
+          "path": ["characters"]
+        }
+      }
+    },
+    {
+      "name": "Get Character by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response has character fields', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property('name');",
+              "    pm.expect(json).to.have.property('race');",
+              "    pm.expect(json).to.have.property('characterClass');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/characters/{{characterId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["characters", "{{characterId}}"]
+        }
+      }
+    },
+    {
+      "name": "Get Character by ID - Not Found",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/characters/non-existent-id-999",
+          "host": ["{{baseUrl}}"],
+          "path": ["characters", "non-existent-id-999"]
+        }
+      }
+    },
+    {
+      "name": "Update Character",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Character was updated', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.level).to.equal('6');",
+              "    pm.expect(json.name).to.equal('Thorin Ironfist the Bold');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Thorin Ironfist the Bold\",\n  \"race\": \"Dwarf\",\n  \"level\": \"6\",\n  \"characterClass\": \"Fighter\",\n  \"background\": \"Soldier\",\n  \"alignment\": \"Lawful Good\",\n  \"stats\": [\n    {\n      \"strength\": 18,\n      \"dexterity\": 12,\n      \"constitution\": 16,\n      \"intelligence\": 10,\n      \"wisdom\": 13,\n      \"charisma\": 9\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Expert\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Proficient\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Battleaxe +1\",\n      \"type\": \"Weapon\",\n      \"description\": \"A magic dwarven battleaxe, 1d8+1 slashing damage\"\n    },\n    {\n      \"name\": \"Chain Mail\",\n      \"type\": \"Armor\",\n      \"description\": \"Heavy armor, AC 16\"\n    },\n    {\n      \"name\": \"Health Potion\",\n      \"type\": \"Consumable\",\n      \"description\": \"Restores 2d4+2 hit points\"\n    },\n    {\n      \"name\": \"Rope (50 ft)\",\n      \"type\": \"Gear\",\n      \"description\": \"Hempen rope, useful for climbing and binding\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/characters/{{characterId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["characters", "{{characterId}}"]
+        }
+      }
+    },
+    {
+      "name": "Update Character - Not Found",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Ghost Character\",\n  \"race\": \"Human\",\n  \"level\": \"1\",\n  \"characterClass\": \"Rogue\",\n  \"background\": \"Criminal\",\n  \"alignment\": \"Chaotic Neutral\",\n  \"stats\": [],\n  \"skills\": [],\n  \"inventory\": []\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/characters/non-existent-id-999",
+          "host": ["{{baseUrl}}"],
+          "path": ["characters", "non-existent-id-999"]
+        }
+      }
+    },
+    {
+      "name": "Delete Character",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/characters/{{characterId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["characters", "{{characterId}}"]
+        }
+      }
+    }
+  ]
+}
