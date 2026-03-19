@@ -1,8 +1,8 @@
 {
   "info": {
     "name": "DnD Characters API",
-    "_postman_id": "dnd-characters-collection",
-    "description": "Colección para testear los endpoints de la API de personajes de DnD",
+    "_postman_id": "dnd-characters-collection-v2",
+    "description": "Complete test collection for the DnD Character Management API. Run requests in folder order for a full CRUD flow. The 'Create Character' request automatically saves the returned ID to the {{characterId}} collection variable.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -14,205 +14,654 @@
     {
       "key": "characterId",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "Auto-populated by the 'Create Character' request."
+    },
+    {
+      "key": "secondCharacterId",
+      "value": "",
+      "type": "string",
+      "description": "Auto-populated by the 'Create Second Character' request."
     }
   ],
   "item": [
     {
-      "name": "Create Character",
-      "event": [
+      "name": "1 - Create",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test('Response has character data', function () {",
-              "    var json = pm.response.json();",
-              "    pm.expect(json).to.have.property('name');",
-              "    pm.expect(json).to.have.property('username');",
-              "});"
+          "name": "Create Character - Fighter Dwarf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has required fields', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json).to.have.property('name');",
+                  "    pm.expect(json).to.have.property('username');",
+                  "    pm.expect(json).to.have.property('race');",
+                  "    pm.expect(json).to.have.property('level');",
+                  "    pm.expect(json).to.have.property('characterClass');",
+                  "    pm.expect(json).to.have.property('background');",
+                  "    pm.expect(json).to.have.property('alignment');",
+                  "    pm.expect(json).to.have.property('stats');",
+                  "    pm.expect(json).to.have.property('skills');",
+                  "    pm.expect(json).to.have.property('inventory');",
+                  "});",
+                  "",
+                  "pm.test('Character data matches request', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.name).to.equal('Thorin Ironfist');",
+                  "    pm.expect(json.race).to.equal('DWARF');",
+                  "    pm.expect(json.characterClass).to.equal('FIGHTER');",
+                  "    pm.expect(json.alignment).to.equal('LAWFUL_GOOD');",
+                  "});",
+                  "",
+                  "pm.test('Stats are populated', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.stats).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(json.stats[0].strength).to.equal(18);",
+                  "});",
+                  "",
+                  "pm.test('Inventory is populated', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.inventory).to.be.an('array').with.lengthOf(3);",
+                  "});",
+                  "",
+                  "// Save the ID for subsequent requests",
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('characterId', json.id);",
+                  "    console.log('Saved characterId:', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "type": "text/javascript"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Thorin Ironfist\",\n  \"race\": \"DWARF\",\n  \"level\": 5,\n  \"characterClass\": \"FIGHTER\",\n  \"background\": \"SOLDIER\",\n  \"alignment\": \"LAWFUL_GOOD\",\n  \"stats\": [\n    {\n      \"strength\": 18,\n      \"dexterity\": 12,\n      \"constitution\": 16,\n      \"intelligence\": 10,\n      \"wisdom\": 13,\n      \"charisma\": 8\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Proficient\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Proficient\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Battleaxe\",\n      \"type\": \"Weapon\",\n      \"description\": \"A sturdy dwarven battleaxe, 1d8 slashing damage\"\n    },\n    {\n      \"name\": \"Chain Mail\",\n      \"type\": \"Armor\",\n      \"description\": \"Heavy armor, AC 16\"\n    },\n    {\n      \"name\": \"Health Potion\",\n      \"type\": \"Consumable\",\n      \"description\": \"Restores 2d4+2 hit points\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters"]
+            }
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Thorin Ironfist\",\n  \"race\": \"Dwarf\",\n  \"level\": \"5\",\n  \"characterClass\": \"Fighter\",\n  \"background\": \"Soldier\",\n  \"alignment\": \"Lawful Good\",\n  \"stats\": [\n    {\n      \"strength\": 18,\n      \"dexterity\": 12,\n      \"constitution\": 16,\n      \"intelligence\": 10,\n      \"wisdom\": 13,\n      \"charisma\": 8\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Proficient\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Proficient\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Battleaxe\",\n      \"type\": \"Weapon\",\n      \"description\": \"A sturdy dwarven battleaxe, 1d8 slashing damage\"\n    },\n    {\n      \"name\": \"Chain Mail\",\n      \"type\": \"Armor\",\n      \"description\": \"Heavy armor, AC 16\"\n    },\n    {\n      \"name\": \"Health Potion\",\n      \"type\": \"Consumable\",\n      \"description\": \"Restores 2d4+2 hit points\"\n    }\n  ]\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/characters",
-          "host": ["{{baseUrl}}"],
-          "path": ["characters"]
-        }
-      }
-    },
-    {
-      "name": "Get Character by ID",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test('Response has character fields', function () {",
-              "    var json = pm.response.json();",
-              "    pm.expect(json).to.have.property('name');",
-              "    pm.expect(json).to.have.property('race');",
-              "    pm.expect(json).to.have.property('characterClass');",
-              "});"
+          "name": "Create Character - Rogue Elf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Character data matches request', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.name).to.equal('Lyra Shadowstep');",
+                  "    pm.expect(json.race).to.equal('ELF');",
+                  "    pm.expect(json.characterClass).to.equal('ROGUE');",
+                  "    pm.expect(json.alignment).to.equal('CHAOTIC_NEUTRAL');",
+                  "});",
+                  "",
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('secondCharacterId', json.id);",
+                  "    console.log('Saved secondCharacterId:', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "type": "text/javascript"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"shadow_guild\",\n  \"name\": \"Lyra Shadowstep\",\n  \"race\": \"ELF\",\n  \"level\": 3,\n  \"characterClass\": \"ROGUE\",\n  \"background\": \"CRIMINAL\",\n  \"alignment\": \"CHAOTIC_NEUTRAL\",\n  \"stats\": [\n    {\n      \"strength\": 9,\n      \"dexterity\": 18,\n      \"constitution\": 12,\n      \"intelligence\": 14,\n      \"wisdom\": 11,\n      \"charisma\": 15\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Expert\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Proficient\",\n      \"intimidation\": \"Untrained\",\n      \"investigation\": \"Proficient\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Expert\",\n      \"survival\": \"Untrained\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Expert\",\n      \"sleightOfHand\": \"Expert\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Shortsword\",\n      \"type\": \"Weapon\",\n      \"description\": \"Light finesse blade, 1d6 piercing\"\n    },\n    {\n      \"name\": \"Thieves' Tools\",\n      \"type\": \"Gear\",\n      \"description\": \"Proficiency required. Used to pick locks and disarm traps.\"\n    },\n    {\n      \"name\": \"Leather Armor\",\n      \"type\": \"Armor\",\n      \"description\": \"Light armor, AC 11 + Dex modifier\"\n    },\n    {\n      \"name\": \"Smoke Bomb\",\n      \"type\": \"Consumable\",\n      \"description\": \"Creates a 10-ft radius cloud of smoke for 1 minute\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters"]
+            }
           }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/characters/{{characterId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["characters", "{{characterId}}"]
-        }
-      }
-    },
-    {
-      "name": "Get Character by ID - Not Found",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 404 Not Found', function () {",
-              "    pm.response.to.have.status(404);",
-              "});"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/characters/non-existent-id-999",
-          "host": ["{{baseUrl}}"],
-          "path": ["characters", "non-existent-id-999"]
-        }
-      }
-    },
-    {
-      "name": "Update Character",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test('Character was updated', function () {",
-              "    var json = pm.response.json();",
-              "    pm.expect(json.level).to.equal('6');",
-              "    pm.expect(json.name).to.equal('Thorin Ironfist the Bold');",
-              "});"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ],
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Thorin Ironfist the Bold\",\n  \"race\": \"Dwarf\",\n  \"level\": \"6\",\n  \"characterClass\": \"Fighter\",\n  \"background\": \"Soldier\",\n  \"alignment\": \"Lawful Good\",\n  \"stats\": [\n    {\n      \"strength\": 18,\n      \"dexterity\": 12,\n      \"constitution\": 16,\n      \"intelligence\": 10,\n      \"wisdom\": 13,\n      \"charisma\": 9\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Expert\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Proficient\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Battleaxe +1\",\n      \"type\": \"Weapon\",\n      \"description\": \"A magic dwarven battleaxe, 1d8+1 slashing damage\"\n    },\n    {\n      \"name\": \"Chain Mail\",\n      \"type\": \"Armor\",\n      \"description\": \"Heavy armor, AC 16\"\n    },\n    {\n      \"name\": \"Health Potion\",\n      \"type\": \"Consumable\",\n      \"description\": \"Restores 2d4+2 hit points\"\n    },\n    {\n      \"name\": \"Rope (50 ft)\",\n      \"type\": \"Gear\",\n      \"description\": \"Hempen rope, useful for climbing and binding\"\n    }\n  ]\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/characters/{{characterId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["characters", "{{characterId}}"]
-        }
-      }
-    },
-    {
-      "name": "Update Character - Not Found",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 404 Not Found', function () {",
-              "    pm.response.to.have.status(404);",
-              "});"
+          "name": "Create Character - Wizard Human",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Character is a Wizard', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.characterClass).to.equal('WIZARD');",
+                  "    pm.expect(json.race).to.equal('HUMAN');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "type": "text/javascript"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"arcane_master\",\n  \"name\": \"Aldric Spellweaver\",\n  \"race\": \"HUMAN\",\n  \"level\": 7,\n  \"characterClass\": \"WIZARD\",\n  \"background\": \"SAGE\",\n  \"alignment\": \"TRUE_NEUTRAL\",\n  \"stats\": [\n    {\n      \"strength\": 8,\n      \"dexterity\": 13,\n      \"constitution\": 12,\n      \"intelligence\": 20,\n      \"wisdom\": 15,\n      \"charisma\": 11\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Expert\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Expert\",\n      \"religion\": \"Proficient\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Untrained\",\n      \"investigation\": \"Proficient\",\n      \"nature\": \"Proficient\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Untrained\",\n      \"survival\": \"Untrained\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Spellbook\",\n      \"type\": \"Gear\",\n      \"description\": \"Contains all known spells. 100 pages, half filled.\"\n    },\n    {\n      \"name\": \"Quarterstaff\",\n      \"type\": \"Weapon\",\n      \"description\": \"Simple melee weapon, 1d6 bludgeoning\"\n    },\n    {\n      \"name\": \"Arcane Focus (Crystal)\",\n      \"type\": \"Gear\",\n      \"description\": \"Used as a spellcasting focus\"\n    },\n    {\n      \"name\": \"Scroll of Fireball\",\n      \"type\": \"Consumable\",\n      \"description\": \"Single-use scroll. 8d6 fire damage in a 20-ft radius.\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters"]
+            }
           }
-        }
-      ],
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Ghost Character\",\n  \"race\": \"Human\",\n  \"level\": \"1\",\n  \"characterClass\": \"Rogue\",\n  \"background\": \"Criminal\",\n  \"alignment\": \"Chaotic Neutral\",\n  \"stats\": [],\n  \"skills\": [],\n  \"inventory\": []\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/characters/non-existent-id-999",
-          "host": ["{{baseUrl}}"],
-          "path": ["characters", "non-existent-id-999"]
-        }
-      }
-    },
-    {
-      "name": "Delete Character",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 204 No Content', function () {",
-              "    pm.response.to.have.status(204);",
-              "});"
+          "name": "Create Character - Cleric Tiefling",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Character is a Tiefling Cleric', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.characterClass).to.equal('CLERIC');",
+                  "    pm.expect(json.race).to.equal('TEEFLING');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "type": "text/javascript"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"divine_flame\",\n  \"name\": \"Zariel Ashborn\",\n  \"race\": \"TEEFLING\",\n  \"level\": 4,\n  \"characterClass\": \"CLERIC\",\n  \"background\": \"ACOLYTE\",\n  \"alignment\": \"NEUTRAL_GOOD\",\n  \"stats\": [\n    {\n      \"strength\": 14,\n      \"dexterity\": 10,\n      \"constitution\": 13,\n      \"intelligence\": 12,\n      \"wisdom\": 18,\n      \"charisma\": 16\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Expert\",\n      \"history\": \"Proficient\",\n      \"religion\": \"Expert\",\n      \"persuasion\": \"Proficient\",\n      \"intimidation\": \"Untrained\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Proficient\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Untrained\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Holy Symbol (Asmodeus)\",\n      \"type\": \"Gear\",\n      \"description\": \"A silver unholy symbol, used as a spellcasting focus\"\n    },\n    {\n      \"name\": \"Mace\",\n      \"type\": \"Weapon\",\n      \"description\": \"Simple melee weapon, 1d6 bludgeoning\"\n    },\n    {\n      \"name\": \"Shield\",\n      \"type\": \"Armor\",\n      \"description\": \"+2 AC bonus\"\n    },\n    {\n      \"name\": \"Cure Wounds (2nd level slot)\",\n      \"type\": \"Consumable\",\n      \"description\": \"Restores 2d8+4 hit points on touch\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters"]
+            }
+          }
+        },
+        {
+          "name": "Create Character - Druid Half-Elf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Character is a Half-Elf Druid', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.characterClass).to.equal('DRUID');",
+                  "    pm.expect(json.race).to.equal('HALF_ELF');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"wild_shape\",\n  \"name\": \"Mira Greenwhisper\",\n  \"race\": \"HALF_ELF\",\n  \"level\": 6,\n  \"characterClass\": \"DRUID\",\n  \"background\": \"OUTLANDER\",\n  \"alignment\": \"NEUTRAL_GOOD\",\n  \"stats\": [\n    {\n      \"strength\": 11,\n      \"dexterity\": 14,\n      \"constitution\": 13,\n      \"intelligence\": 13,\n      \"wisdom\": 19,\n      \"charisma\": 12\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Untrained\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Untrained\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Expert\",\n      \"medicine\": \"Proficient\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Expert\",\n      \"animalHandling\": \"Expert\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Druidic Focus (Wooden Staff)\",\n      \"type\": \"Gear\",\n      \"description\": \"A gnarled oak staff carved with nature runes\"\n    },\n    {\n      \"name\": \"Scimitar\",\n      \"type\": \"Weapon\",\n      \"description\": \"Curved blade, 1d6 slashing\"\n    },\n    {\n      \"name\": \"Hide Armor\",\n      \"type\": \"Armor\",\n      \"description\": \"Medium armor, AC 12 + Dex modifier (max 2)\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters"]
+            }
           }
         }
-      ],
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/characters/{{characterId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["characters", "{{characterId}}"]
+      ]
+    },
+    {
+      "name": "2 - Read",
+      "item": [
+        {
+          "name": "Get Character by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains all character fields', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json).to.have.property('name');",
+                  "    pm.expect(json).to.have.property('username');",
+                  "    pm.expect(json).to.have.property('race');",
+                  "    pm.expect(json).to.have.property('level');",
+                  "    pm.expect(json).to.have.property('characterClass');",
+                  "    pm.expect(json).to.have.property('background');",
+                  "    pm.expect(json).to.have.property('alignment');",
+                  "    pm.expect(json).to.have.property('stats');",
+                  "    pm.expect(json).to.have.property('skills');",
+                  "    pm.expect(json).to.have.property('inventory');",
+                  "});",
+                  "",
+                  "pm.test('ID matches the requested character', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.id).to.equal(pm.collectionVariables.get('characterId'));",
+                  "});",
+                  "",
+                  "pm.test('Nested objects are not empty', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.stats).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(json.skills).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(json.inventory).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{characterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "{{characterId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Character by ID - Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error response has expected structure', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status');",
+                  "    pm.expect(json).to.have.property('error');",
+                  "    pm.expect(json).to.have.property('message');",
+                  "    pm.expect(json.status).to.equal(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/000000000000000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "000000000000000000000000"]
+            }
+          }
         }
-      }
+      ]
+    },
+    {
+      "name": "3 - Update",
+      "item": [
+        {
+          "name": "Update Character - Level Up & New Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Character was updated correctly', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.level).to.equal(6);",
+                  "    pm.expect(json.name).to.equal('Thorin Ironfist the Bold');",
+                  "});",
+                  "",
+                  "pm.test('Inventory reflects new item', function () {",
+                  "    var json = pm.response.json();",
+                  "    var itemNames = json.inventory.map(function(i) { return i.name; });",
+                  "    pm.expect(itemNames).to.include('Battleaxe +1');",
+                  "    pm.expect(itemNames).to.include('Rope (50 ft)');",
+                  "});",
+                  "",
+                  "pm.test('Skill was upgraded to Expert', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.skills[0].intimidation).to.equal('Expert');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Thorin Ironfist the Bold\",\n  \"race\": \"DWARF\",\n  \"level\": 6,\n  \"characterClass\": \"FIGHTER\",\n  \"background\": \"SOLDIER\",\n  \"alignment\": \"LAWFUL_GOOD\",\n  \"stats\": [\n    {\n      \"strength\": 18,\n      \"dexterity\": 12,\n      \"constitution\": 16,\n      \"intelligence\": 10,\n      \"wisdom\": 13,\n      \"charisma\": 9\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Expert\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Proficient\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"name\": \"Battleaxe +1\",\n      \"type\": \"Weapon\",\n      \"description\": \"A magic dwarven battleaxe, 1d8+1 slashing damage\"\n    },\n    {\n      \"name\": \"Chain Mail\",\n      \"type\": \"Armor\",\n      \"description\": \"Heavy armor, AC 16\"\n    },\n    {\n      \"name\": \"Health Potion\",\n      \"type\": \"Consumable\",\n      \"description\": \"Restores 2d4+2 hit points\"\n    },\n    {\n      \"name\": \"Rope (50 ft)\",\n      \"type\": \"Gear\",\n      \"description\": \"Hempen rope, useful for climbing and binding\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{characterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "{{characterId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Character - Clear Inventory",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Inventory is now empty', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.inventory).to.be.an('array').that.is.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"rusty_player\",\n  \"name\": \"Thorin Ironfist the Bold\",\n  \"race\": \"DWARF\",\n  \"level\": 6,\n  \"characterClass\": \"FIGHTER\",\n  \"background\": \"SOLDIER\",\n  \"alignment\": \"LAWFUL_GOOD\",\n  \"stats\": [\n    {\n      \"strength\": 18,\n      \"dexterity\": 12,\n      \"constitution\": 16,\n      \"intelligence\": 10,\n      \"wisdom\": 13,\n      \"charisma\": 9\n    }\n  ],\n  \"skills\": [\n    {\n      \"acrobatics\": \"Untrained\",\n      \"arcana\": \"Untrained\",\n      \"insight\": \"Proficient\",\n      \"history\": \"Untrained\",\n      \"religion\": \"Untrained\",\n      \"persuasion\": \"Untrained\",\n      \"intimidation\": \"Expert\",\n      \"investigation\": \"Untrained\",\n      \"nature\": \"Untrained\",\n      \"medicine\": \"Untrained\",\n      \"perception\": \"Proficient\",\n      \"survival\": \"Proficient\",\n      \"animalHandling\": \"Untrained\",\n      \"stealth\": \"Untrained\",\n      \"sleightOfHand\": \"Untrained\"\n    }\n  ],\n  \"inventory\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{characterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "{{characterId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Character - Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error response has expected structure', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status');",
+                  "    pm.expect(json.status).to.equal(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ghost_player\",\n  \"name\": \"Ghost Character\",\n  \"race\": \"HUMAN\",\n  \"level\": 1,\n  \"characterClass\": \"ROGUE\",\n  \"background\": \"CRIMINAL\",\n  \"alignment\": \"CHAOTIC_NEUTRAL\",\n  \"stats\": [],\n  \"skills\": [],\n  \"inventory\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/000000000000000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "000000000000000000000000"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - Error Cases",
+      "item": [
+        {
+          "name": "Create Character - Duplicate Name (409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Error response has conflict details', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status');",
+                  "    pm.expect(json).to.have.property('error');",
+                  "    pm.expect(json).to.have.property('message');",
+                  "    pm.expect(json.status).to.equal(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"another_player\",\n  \"name\": \"Lyra Shadowstep\",\n  \"race\": \"DROW\",\n  \"level\": 1,\n  \"characterClass\": \"ROGUE\",\n  \"background\": \"CRIMINAL\",\n  \"alignment\": \"CHAOTIC_EVIL\",\n  \"stats\": [\n    {\n      \"strength\": 10,\n      \"dexterity\": 15,\n      \"constitution\": 10,\n      \"intelligence\": 12,\n      \"wisdom\": 10,\n      \"charisma\": 14\n    }\n  ],\n  \"skills\": [],\n  \"inventory\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters"]
+            },
+            "description": "Attempts to create a character named 'Lyra Shadowstep', which was already created in folder 1. Expects a 409 Conflict response."
+          }
+        },
+        {
+          "name": "Get Character - Invalid ID Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Response is not 200', function () {",
+                  "    pm.expect(pm.response.code).to.not.equal(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/not-a-valid-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "not-a-valid-id"]
+            },
+            "description": "Uses a non-ObjectId string as the character ID. Behavior depends on MongoDB driver validation."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Delete",
+      "item": [
+        {
+          "name": "Delete Character (Thorin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test('Response body is empty', function () {",
+                  "    pm.expect(pm.response.text()).to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{characterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "{{characterId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Character - Verify Gone (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404 Not Found after deletion', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{characterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "{{characterId}}"]
+            },
+            "description": "Confirms the character no longer exists after deletion."
+          }
+        },
+        {
+          "name": "Delete Second Character (Lyra)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{secondCharacterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["characters", "{{secondCharacterId}}"]
+            }
+          }
+        }
+      ]
     }
   ]
 }
